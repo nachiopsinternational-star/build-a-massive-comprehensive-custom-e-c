@@ -408,3 +408,73 @@ python3 scripts/smoke_test.py
 
 The smoke-test script exits non-zero if any stage fails, so it can be used
 as-is as a CI gate.
+
+
+## Testing (updated for the Jest configuration changes)
+
+The backend test suite no longer reads environment-dependent values while the Jest
+config is being loaded. `backend/jest.config.js` is now static, and all environment
+setup happens in `backend/jest.setup.js`, which runs **before** any test module is
+imported.
+
+What changed:
+
+- `backend/jest.setup.js` loads `backend/.env` (falling back to `backend/.env.example`
+  values) with `dotenv` and then initializes the Prisma client.
+- `backend/src/prisma.js` exposes a **lazy** Prisma client so the client is only
+  instantiated after the setup file has run.
+- `backend/babel.config.js` uses `@babel/preset-env` (Node target) so Jest can
+  transform modern syntax without extra configuration.
+
+### Required environment variables for tests
+
+Copy the example env file and fill in test-safe values:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+| Variable | Purpose | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string used by Prisma | Must be set before `jest` starts; the setup file loads it automatically from `.env` |
+| `JWT_SECRET` | Signs/verifies auth tokens | Any non-empty string is fine for tests |
+| `JWT_EXPIRES_IN` | Token lifetime | e.g. `7d` |
+| `STRIPE_SECRET_KEY` | Stripe test key for checkout tests | Use a `sk_test_...` key |
+| `STRIPE_WEBHOOK_SECRET` | Verifies checkout webhooks | Use a `whsec_...` test value |
+| `PORT` | API port | Defaults to `5000` |
+
+### Running the backend tests
+
+```bash
+cd backend
+npm install
+npx prisma generate   # generates the Prisma client used by the tests
+npm test              # runs the full Jest suite
+npm test -- --coverage
+```
+
+If you see an error mentioning `DATABASE_URL` or "environment variable is not set",
+make sure `backend/.env` exists (see the table above) — do **not** export the values
+in your shell only, because the setup file is what loads them for Jest.
+
+### Running everything (backend + frontend + e2e)
+
+```bash
+python3 scripts/smoke_test.py
+```
+
+The smoke test script runs, in order:
+
+1. Backend Jest suite (`backend`, `npm test`)
+2. Frontend React Testing Library suite (`frontend`, `npm test -- --watchAll=false`)
+3. Cypress end-to-end specs (`frontend`, `npm run e2e`)
+
+Each stage must exit `0` for the script to report overall success.
+
+### Continuous integration
+
+`.github/workflows/ci.yml` performs the same sequence on every push and pull request:
+install dependencies → `prisma generate` → backend Jest → frontend RTL → Cypress →
+docker image build. The workflow supplies the test environment variables listed above
+so the Jest setup file always has the values it needs.
