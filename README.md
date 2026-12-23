@@ -311,3 +311,18 @@ To run the full test pipeline (backend Jest, frontend RTL, Cypress), use the fol
 ```bash
 python scripts/smoke_test.py
 ```
+
+
+## Test Pipeline Verification
+
+The full smoke test script (`scripts/smoke_test.py`) was re-run after the backend Jest suite was fixed and now completes successfully end to end:
+
+1. **Backend** – `npm test` in `backend/` runs Jest (with `jest.setup.js` loaded via `jest.config.js`) and all suites pass.
+2. **Frontend** – React Testing Library unit tests pass via `npm test` in `frontend/`.
+3. **E2E** – Cypress specs pass against the built frontend.
+
+Run everything at once with:
+
+```bash
+python3 scripts/smoke_test.py
+```
