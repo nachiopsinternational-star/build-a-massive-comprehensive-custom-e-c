@@ -294,3 +294,20 @@ To access the admin dashboard, log in with an admin account and navigate to `/ad
 - Replace `<username>`, `<password>`, `<database-name>`, `<your-stripe-secret-key>`, and `<your-jwt-secret>` with your actual credentials.
 - The Stripe secret key can be obtained from your Stripe dashboard.
 - The JWT secret should be a strong, random string for security purposes.
+
+## Testing
+
+### Backend Tests
+To run the backend test suite, use the following command:
+
+```bash
+cd backend
+npm test
+```
+
+### Smoke Test
+To run the full test pipeline (backend Jest, frontend RTL, Cypress), use the following command:
+
+```bash
+python scripts/smoke_test.py
+```
