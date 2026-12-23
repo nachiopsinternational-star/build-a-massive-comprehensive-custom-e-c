@@ -1,9 +1,11 @@
-require('dotenv').config();
+require('dotenv').config({ path: '.env.test' });
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
 
-module.exports = async () => {
-  // Your Prisma client initialization code here
-  const { PrismaClient } = require('@prisma/client');
-  const prisma = new PrismaClient();
+beforeAll(async () => {
   await prisma.$connect();
-  global.prisma = prisma;
-};
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
