@@ -7,6 +7,8 @@ const ReviewForm = ({ onSubmit }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     onSubmit({ text, rating });
+    setText('');
+    setRating(1);
   };
 
   return (

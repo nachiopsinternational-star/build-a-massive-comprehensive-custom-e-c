@@ -1,17 +1,14 @@
 import React from 'react';
 
-const BookSort = ({ onSortChange }) => {
-  const handleChange = (e) => {
-    onSortChange(e.target.value);
-  };
-
+const BookSort = ({ sortBy, onSortChange }) => {
   return (
     <div className="book-sort">
-      <select onChange={handleChange}>
+      <select onChange={(e) => onSortChange(e.target.value)}>
         <option value="">Sort By</option>
-        <option value="price_asc">Price: Low to High</option>
-        <option value="price_desc">Price: High to Low</option>
-        <option value="rating_desc">Rating: High to Low</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="rating-asc">Rating: Low to High</option>
+        <option value="rating-desc">Rating: High to Low</option>
       </select>
     </div>
   );
