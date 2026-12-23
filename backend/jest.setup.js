@@ -1,7 +1,6 @@
-require('dotenv').config({ path: '.env.test' });
+require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
+
 const prisma = new PrismaClient();
 
-module.exports = async () => {
-  await prisma.$connect();
-};
+module.exports = { prisma };
