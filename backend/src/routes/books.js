@@ -12,7 +12,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Get a single book by ID
+// Get a single book
 router.get('/:id', async (req, res) => {
   try {
     const book = await prisma.book.findUnique({
@@ -40,7 +40,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Update a book by ID
+// Update a book
 router.put('/:id', async (req, res) => {
   try {
     const book = await prisma.book.update({
@@ -53,13 +53,13 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// Delete a book by ID
+// Delete a book
 router.delete('/:id', async (req, res) => {
   try {
     await prisma.book.delete({
       where: { id: parseInt(req.params.id) },
     });
-    res.status(204).send();
+    res.status(204).end();
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

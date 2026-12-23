@@ -26,7 +26,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Update a review by ID
+// Update a review
 router.put('/:id', async (req, res) => {
   try {
     const review = await prisma.review.update({
@@ -39,13 +39,13 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// Delete a review by ID
+// Delete a review
 router.delete('/:id', async (req, res) => {
   try {
     await prisma.review.delete({
       where: { id: parseInt(req.params.id) },
     });
-    res.status(204).send();
+    res.status(204).end();
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

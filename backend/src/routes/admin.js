@@ -1,73 +1,42 @@
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/auth');
-const admin = require('../middleware/admin');
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('../prisma');
 
-const prisma = new PrismaClient();
-
-// @route   POST api/admin/books
-// @desc    Add a new book
-// @access  Private (Admin only)
-router.post('/books', auth, admin, async (req, res) => {
-  const { title, author, description, price, stock } = req.body;
-
+// Get all orders
+router.get('/orders', async (req, res) => {
   try {
-    const book = await prisma.book.create({
-      data: {
-        title,
-        author,
-        description,
-        price,
-        stock
-      }
+    const orders = await prisma.order.findMany({
+      include: { items: true },
     });
-
-    res.json(book);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+    res.json(orders);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
-// @route   PUT api/admin/books/:id
-// @desc    Update a book
-// @access  Private (Admin only)
-router.put('/books/:id', auth, admin, async (req, res) => {
-  const { title, author, description, price, stock } = req.body;
-
+// Update order status
+router.put('/orders/:id', async (req, res) => {
   try {
-    const book = await prisma.book.update({
+    const order = await prisma.order.update({
       where: { id: parseInt(req.params.id) },
-      data: {
-        title,
-        author,
-        description,
-        price,
-        stock
-      }
+      data: { status: req.body.status },
     });
-
-    res.json(book);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+    res.json(order);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
-// @route   DELETE api/admin/books/:id
-// @desc    Delete a book
-// @access  Private (Admin only)
-router.delete('/books/:id', auth, admin, async (req, res) => {
+// Get sales analytics
+router.get('/analytics', async (req, res) => {
   try {
-    await prisma.book.delete({
-      where: { id: parseInt(req.params.id) }
+    const analytics = await prisma.order.aggregate({
+      _sum: { total: true },
+      _count: true,
     });
-
-    res.json({ msg: 'Book removed' });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+    res.json(analytics);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
