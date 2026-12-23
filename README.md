@@ -215,3 +215,29 @@ python scripts/smoke_test.py
 ## License
 
 MIT
+
+
+## Running the Tests
+
+The project ships with a full test suite. Run everything from the repository root with:
+
+```bash
+python3 scripts/smoke_test.py
+```
+
+Or run individual suites:
+
+- Backend (Jest + Supertest): `cd backend && npm test`
+- Frontend unit tests (React Testing Library): `cd frontend && npm test`
+- Frontend end-to-end tests (Cypress): `cd frontend && npx cypress run`
+
+### Environment variables
+
+Copy `backend/.env.example` to `backend/.env` and fill in the values:
+
+- `DATABASE_URL` – PostgreSQL connection string (e.g. `postgresql://user:password@localhost:5432/bookstore`)
+- `JWT_SECRET` – secret used to sign JWT tokens
+- `STRIPE_SECRET_KEY` – Stripe secret key (use test keys for local development)
+- `STRIPE_WEBHOOK_SECRET` – Stripe webhook signing secret (optional)
+
+After changing the database schema, regenerate the Prisma client with `npx prisma generate` in the `backend` directory.
