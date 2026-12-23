@@ -522,3 +522,16 @@ Before launching the application, ensure:
 - The application is deployed to the production environment.
 - Monitoring and logging are set up.
 - All necessary environment variables are configured.
+
+
+## Backend Test Verification
+
+Run the backend suite locally from the repository root:
+
+```bash
+cd backend
+npm install
+npm test
+```
+
+Expected result: all suites pass with 0 failures. The Jest configuration in `backend/jest.config.js` is fully static and never reads environment variables or imports application modules at config-parse time; `backend/jest.setup.js` loads `.env` (via `dotenv`) before any test module is evaluated, and `backend/src/prisma.js` exposes a lazy Prisma client so `PrismaClient` is only instantiated after the environment is loaded. This avoids the `call config.load() before reading values` error during test startup.
