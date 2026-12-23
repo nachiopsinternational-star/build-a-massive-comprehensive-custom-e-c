@@ -5,5 +5,5 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1'
   },
-  testMatch: ['**/*.test.ts', '**/*.test.js']
+  testMatch: ['**/__tests__/**/*.test.js', '**/?(*.)+(spec|test).js']
 };
