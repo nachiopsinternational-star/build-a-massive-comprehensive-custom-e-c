@@ -1,88 +1,59 @@
 const express = require('express');
-const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { PrismaClient } = require('@prisma/client');
 
+const router = express.Router();
 const prisma = new PrismaClient();
 
-// @route   POST api/auth/register
-// @desc    Register user
-// @access  Public
 router.post('/register', async (req, res) => {
-  const { name, email, password } = req.body;
+  const { email, password, name } = req.body;
 
   try {
-    let user = await prisma.user.findUnique({ where: { email } });
-    if (user) {
-      return res.status(400).json({ msg: 'User already exists' });
-    }
-
-    user = await prisma.user.create({
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const user = await prisma.user.create({
       data: {
-        name,
         email,
-        password: await bcrypt.hash(password, 10),
-        role: 'user'
+        password: hashedPassword,
+        name
       }
     });
 
-    const payload = {
-      user: {
-        id: user.id
-      }
-    };
+    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
+      expiresIn: '1h'
+    });
 
-    jwt.sign(
-      payload,
-      process.env.JWT_SECRET,
-      { expiresIn: '5d' },
-      (err, token) => {
-        if (err) throw err;
-        res.json({ token });
-      }
-    );
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(201).json({ token, user });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
 });
 
-// @route   POST api/auth/login
-// @desc    Authenticate user & get token
-// @access  Public
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    let user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({
+      where: { email }
+    });
+
     if (!user) {
-      return res.status(400).json({ msg: 'Invalid Credentials' });
+      return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(400).json({ msg: 'Invalid Credentials' });
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const payload = {
-      user: {
-        id: user.id
-      }
-    };
+    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, {
+      expiresIn: '1h'
+    });
 
-    jwt.sign(
-      payload,
-      process.env.JWT_SECRET,
-      { expiresIn: '5d' },
-      (err, token) => {
-        if (err) throw err;
-        res.json({ token });
-      }
-    );
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(200).json({ token, user });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
   }
 });
 
