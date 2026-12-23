@@ -1,10 +1,6 @@
-let prisma;
+require('dotenv').config();
+const { PrismaClient } = require('@prisma/client');
 
-function getPrismaClient() {
-  if (!prisma) {
-    prisma = new PrismaClient();
-  }
-  return prisma;
-}
+const prisma = new PrismaClient();
 
-module.exports = getPrismaClient;
+module.exports = prisma;
