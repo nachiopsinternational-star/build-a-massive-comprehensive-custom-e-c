@@ -1,5 +1,21 @@
 name: CI
 
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '14'
+      - name: Install dependencies
+        run: npm install
+      - name: Run backend tests
+        run: cd backend && npm test
+      - name: Run frontend tests
+        run: cd frontend && npm test
+
 on:
   push:
     branches: [main]
