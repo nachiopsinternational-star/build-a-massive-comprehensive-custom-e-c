@@ -535,3 +535,69 @@ npm test
 ```
 
 Expected result: all suites pass with 0 failures. The Jest configuration in `backend/jest.config.js` is fully static and never reads environment variables or imports application modules at config-parse time; `backend/jest.setup.js` loads `.env` (via `dotenv`) before any test module is evaluated, and `backend/src/prisma.js` exposes a lazy Prisma client so `PrismaClient` is only instantiated after the environment is loaded. This avoids the `call config.load() before reading values` error during test startup.
+
+
+## Testing & Jest Setup
+
+The backend test suite is configured so that **no environment-dependent values are read while the Jest config is being parsed**. This avoids the classic failure:
+
+```
+call config.load() before reading values
+```
+
+### How it works
+
+1. `backend/jest.config.js` is **fully static**. It does not call `process.env`, does not read `.env`, and does not import Prisma. It only points Jest at the setup file:
+
+   ```js
+   setupFilesAfterEnv: ['<rootDir>/jest.setup.js']
+   ```
+
+2. `backend/jest.setup.js` is the **first thing that runs**. It loads `dotenv` (preferring `.env.test`, falling back to `.env`) *before* any application module is imported, so `process.env` is fully populated by the time app code executes.
+
+3. `backend/src/prisma.js` **lazy-loads** `PrismaClient`. The client is only instantiated on the first `getPrisma()` call, which happens at runtime inside a test or request handler — never at module import time. This prevents Prisma from validating `DATABASE_URL` before the environment is ready.
+
+### Required environment variables
+
+Copy the example file and fill in real values before running tests:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+| Variable | Required for | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | Prisma client instantiation | PostgreSQL connection string, e.g. `postgresql://user:pass@localhost:5432/bookstore` |
+| `JWT_SECRET` | Auth middleware and token signing | Any long random string in development/CI |
+| `JWT_EXPIRES_IN` | Auth token lifetime | Optional, defaults to `7d` |
+| `STRIPE_SECRET_KEY` | Checkout routes and tests | Use a test key (`sk_test_...`) |
+| `STRIPE_WEBHOOK_SECRET` | Checkout webhook verification | Optional in tests |
+| `PORT` | Server startup | Optional, defaults to `5000` |
+| `NODE_ENV` | All suites | Set to `test` when running Jest |
+
+Never commit `.env`. Only `.env.example` is tracked.
+
+### Running the tests
+
+```bash
+# Backend (Jest + Supertest)
+cd backend
+npm install
+npm test
+
+# Frontend (React Testing Library)
+cd ../frontend
+npm install
+npm test
+
+# End-to-end (Cypress)
+npx cypress run
+
+# Full pipeline smoke test (backend + frontend + Cypress)
+python3 scripts/smoke_test.py
+```
+
+### CI notes
+
+The GitHub Actions workflow (`.github/workflows/ci.yml`) supplies the required variables as job-level `env` values, so no `.env` file is needed in CI. If you add a new required variable, update **both** `backend/.env.example` and the workflow `env` block.
