@@ -1,44 +1,41 @@
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/auth');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('../prisma');
 
-const prisma = new PrismaClient();
-
-// @route   POST api/checkout
-// @desc    Create checkout session
-// @access  Private
-router.post('/', auth, async (req, res) => {
+// Create a new order
+router.post('/', async (req, res) => {
   try {
-    const cart = await prisma.cart.findUnique({
-      where: { userId: req.user.id },
-      include: { items: { include: { book: true } } }
+    const order = await prisma.order.create({
+      data: req.body,
     });
+    res.status(201).json(order);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
-    const lineItems = cart.items.map(item => ({
-      price_data: {
-        currency: 'usd',
-        product_data: {
-          name: item.book.title,
-        },
-        unit_amount: item.book.price * 100,
-      },
-      quantity: item.quantity,
-    }));
-
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
-      line_items: lineItems,
-      mode: 'payment',
-      success_url: `${process.env.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.FRONTEND_URL}/cancel`,
+// Get all orders for a user
+router.get('/user/:userId', async (req, res) => {
+  try {
+    const orders = await prisma.order.findMany({
+      where: { userId: parseInt(req.params.userId) },
     });
+    res.json(orders);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
-    res.json({ id: session.id });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+// Update an order by ID
+router.put('/:id', async (req, res) => {
+  try {
+    const order = await prisma.order.update({
+      where: { id: parseInt(req.params.id) },
+      data: req.body,
+    });
+    res.json(order);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 

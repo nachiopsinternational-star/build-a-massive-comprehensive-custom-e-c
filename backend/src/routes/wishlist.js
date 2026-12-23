@@ -1,56 +1,40 @@
 const express = require('express');
 const router = express.Router();
-const auth = require('../middleware/auth');
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('../prisma');
 
-const prisma = new PrismaClient();
-
-// @route   GET api/wishlist
-// @desc    Get user's wishlist
-// @access  Private
-router.get('/', auth, async (req, res) => {
+// Get all wishlist items for a user
+router.get('/user/:userId', async (req, res) => {
   try {
-    const wishlist = await prisma.wishlist.findUnique({
-      where: { userId: req.user.id },
-      include: { items: { include: { book: true } } }
+    const wishlistItems = await prisma.wishlist.findMany({
+      where: { userId: parseInt(req.params.userId) },
     });
-    res.json(wishlist);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+    res.json(wishlistItems);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
-// @route   POST api/wishlist
-// @desc    Add item to wishlist
-// @access  Private
-router.post('/', auth, async (req, res) => {
-  const { bookId } = req.body;
-
+// Add a book to the wishlist
+router.post('/', async (req, res) => {
   try {
-    let wishlist = await prisma.wishlist.findUnique({
-      where: { userId: req.user.id }
+    const wishlistItem = await prisma.wishlist.create({
+      data: req.body,
     });
+    res.status(201).json(wishlistItem);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 
-    if (!wishlist) {
-      wishlist = await prisma.wishlist.create({
-        data: {
-          userId: req.user.id
-        }
-      });
-    }
-
-    const wishlistItem = await prisma.wishlistItem.create({
-      data: {
-        wishlistId: wishlist.id,
-        bookId
-      }
+// Delete a wishlist item by ID
+router.delete('/:id', async (req, res) => {
+  try {
+    await prisma.wishlist.delete({
+      where: { id: parseInt(req.params.id) },
     });
-
-    res.json(wishlistItem);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 

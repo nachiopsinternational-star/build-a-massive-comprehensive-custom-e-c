@@ -1,37 +1,67 @@
 const express = require('express');
 const router = express.Router();
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('../prisma');
 
-const prisma = new PrismaClient();
-
-// @route   GET api/books
-// @desc    Get all books
-// @access  Public
+// Get all books
 router.get('/', async (req, res) => {
   try {
     const books = await prisma.book.findMany();
     res.json(books);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
-// @route   GET api/books/:id
-// @desc    Get book by ID
-// @access  Public
+// Get a single book by ID
 router.get('/:id', async (req, res) => {
   try {
     const book = await prisma.book.findUnique({
-      where: { id: parseInt(req.params.id) }
+      where: { id: parseInt(req.params.id) },
     });
-    if (!book) {
-      return res.status(404).json({ msg: 'Book not found' });
+    if (book) {
+      res.json(book);
+    } else {
+      res.status(404).json({ error: 'Book not found' });
     }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Create a new book
+router.post('/', async (req, res) => {
+  try {
+    const book = await prisma.book.create({
+      data: req.body,
+    });
+    res.status(201).json(book);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Update a book by ID
+router.put('/:id', async (req, res) => {
+  try {
+    const book = await prisma.book.update({
+      where: { id: parseInt(req.params.id) },
+      data: req.body,
+    });
     res.json(book);
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server error');
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Delete a book by ID
+router.delete('/:id', async (req, res) => {
+  try {
+    await prisma.book.delete({
+      where: { id: parseInt(req.params.id) },
+    });
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
