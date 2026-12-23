@@ -1,6 +1,6 @@
 require('dotenv').config();
 
-// Load environment variables before Prisma initialization
+// Load environment variables before tests run
 const { PrismaClient } = require('@prisma/client');
 
 // Initialize Prisma client
