@@ -1,4 +1,5 @@
 const { PrismaClient } = require('@prisma/client');
+const config = require('../src/config');
 const prisma = new PrismaClient();
 
 describe('Sanity Test', () => {

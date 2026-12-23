@@ -2,6 +2,7 @@ const request = require('supertest');
 const app = require('../../server');
 
 const { PrismaClient } = require('@prisma/client');
+const config = require('../src/config');
 const prisma = new PrismaClient();
 
 beforeAll(async () => {
