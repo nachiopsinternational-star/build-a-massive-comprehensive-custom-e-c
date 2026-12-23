@@ -5,6 +5,8 @@
   "main": "server.js",
   "private": true,
   "scripts": {
+    "test": "jest --runInBand --coverage",
+    "test:ci": "jest --runInBand --coverage --ci"
     "test": "node_modules/.bin/jest --runInBand --coverage",
     "test:ci": "jest --runInBand --coverage --ci"
     "start": "node server.js",
