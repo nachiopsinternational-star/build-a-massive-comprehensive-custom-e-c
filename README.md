@@ -241,3 +241,44 @@ Copy `backend/.env.example` to `backend/.env` and fill in the values:
 - `STRIPE_WEBHOOK_SECRET` – Stripe webhook signing secret (optional)
 
 After changing the database schema, regenerate the Prisma client with `npx prisma generate` in the `backend` directory.
+
+## Setup Instructions
+
+1. Clone the repository: `git clone <repository-url>`
+2. Navigate to the project directory: `cd <project-directory>`
+3. Install dependencies for both backend and frontend:
+   - Backend: `cd backend && npm install`
+   - Frontend: `cd ../frontend && npm install`
+
+## Environment Variables
+
+Create a `.env` file in the `backend` directory with the following variables:
+
+```env
+DATABASE_URL=postgresql://<username>:<password>@localhost:5432/<database-name>
+STRIPE_SECRET_KEY=<your-stripe-secret-key>
+JWT_SECRET=<your-jwt-secret>
+```
+
+## Running the Application
+
+1. Start the backend server: `cd backend && npm start`
+2. In a new terminal, start the frontend development server: `cd frontend && npm start`
+
+## Running Tests
+
+1. Run backend tests: `cd backend && npm test`
+2. Run frontend unit tests: `cd frontend && npm test`
+3. Run Cypress end-to-end tests: `cd frontend && npx cypress run`
+4. Run the full test suite: `python scripts/smoke_test.py`
+
+## Admin Dashboard
+
+To access the admin dashboard, log in with an admin account and navigate to `/admin`.
+
+## Notes
+
+- Ensure PostgreSQL is running and the database is created before starting the backend server.
+- Replace `<username>`, `<password>`, `<database-name>`, `<your-stripe-secret-key>`, and `<your-jwt-secret>` with your actual credentials.
+- The Stripe secret key can be obtained from your Stripe dashboard.
+- The JWT secret should be a strong, random string for security purposes.
