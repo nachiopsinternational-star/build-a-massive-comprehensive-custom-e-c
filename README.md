@@ -642,3 +642,13 @@ Notes:
 - `backend/jest.config.js` no longer reads environment-dependent values at module load time.
 - `backend/jest.setup.js` loads `dotenv` before any test module is imported.
 - `backend/src/prisma.js` exposes a Proxy-based lazy client so `PrismaClient` is only instantiated after environment variables are available.
+
+## Features
+
+- Responsive homepage featuring featured books, curated categories, and global search.
+- Book catalog with advanced filtering (genre, author, price, rating) and sorting.
+- Detailed product pages featuring descriptions, stock status, customer reviews, ratings, and "Add to Cart".
+- Full shopping cart management and secure checkout flow with Stripe payment integration.
+- Customer accounts supporting order history, wishlists, and saved shipping addresses.
+- Comprehensive admin dashboard for managing inventory, tracking sales analytics, and updating order statuses.
+- User reviews and ratings system for all books.
