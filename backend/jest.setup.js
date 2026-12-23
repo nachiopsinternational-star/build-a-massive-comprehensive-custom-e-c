@@ -14,6 +14,9 @@ process.env.PORT = process.env.PORT || '3000';
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
+const dotenv = require('dotenv');
+dotenv.config();
+
 module.exports = async () => {
   // Any async initialization
   await prisma.$connect();
