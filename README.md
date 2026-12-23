@@ -601,3 +601,26 @@ python3 scripts/smoke_test.py
 ### CI notes
 
 The GitHub Actions workflow (`.github/workflows/ci.yml`) supplies the required variables as job-level `env` values, so no `.env` file is needed in CI. If you add a new required variable, update **both** `backend/.env.example` and the workflow `env` block.
+
+## Monitoring and Logging
+
+We use Prometheus for monitoring and Winston for logging. To set up monitoring and logging, follow these steps:
+
+1. Install Prometheus and Grafana on your server.
+2. Configure Prometheus to scrape metrics from your application.
+3. Set up Winston to log to a file or a logging service like ELK Stack.
+
+## Automated Production Deployment
+
+We use Docker and Kubernetes for automated production deployment. To set up automated production deployment, follow these steps:
+
+1. Build your Docker images.
+2. Push your Docker images to a container registry.
+3. Deploy your application to Kubernetes.
+
+## Launch and Operations Documentation
+
+For launch and operations documentation, refer to the following resources:
+
+- [Launch Checklist](link_to_launch_checklist)
+- [Operations Manual](link_to_operations_manual)
