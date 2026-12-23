@@ -1,10 +1,8 @@
-require('dotenv').config();
 module.exports = {
+  preset: 'babel-jest',
   testEnvironment: 'node',
-  testMatch: ['**/*.test.js'],
-  coveragePathIgnorePatterns: [
-    '/node_modules/',
-    '/tests/'
-  ],
-  setupFiles: ['./jest.setup.js']
+  setupFilesAfterEnv: ['./jest.setup.js'],
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1'
+  }
 };
