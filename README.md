@@ -478,3 +478,47 @@ Each stage must exit `0` for the script to report overall success.
 install dependencies → `prisma generate` → backend Jest → frontend RTL → Cypress →
 docker image build. The workflow supplies the test environment variables listed above
 so the Jest setup file always has the values it needs.
+
+## Deployment
+
+### Docker
+
+To build and run the application using Docker, follow these steps:
+
+1. Build the Docker images:
+   ```bash
+   docker-compose build
+   ```
+
+2. Run the containers:
+   ```bash
+   docker-compose up
+   ```
+
+### CI/CD
+
+The CI/CD pipeline is configured to:
+- Run tests on every push and pull request.
+- Build and push Docker images to Docker Hub.
+- Deploy to staging environment.
+
+### Monitoring and Logging
+
+- **Monitoring**: Set up monitoring tools like Prometheus and Grafana.
+- **Logging**: Use logging tools like ELK Stack or Loki.
+
+### Production Environment Variables
+
+Ensure the following environment variables are set in your production environment:
+
+- `DATABASE_URL`: PostgreSQL database URL.
+- `STRIPE_SECRET_KEY`: Stripe secret key for payment processing.
+- `JWT_SECRET`: Secret key for JWT token generation.
+
+### Finalizing Launch
+
+Before launching the application, ensure:
+- All tests pass.
+- The application is deployed to the production environment.
+- Monitoring and logging are set up.
+- All necessary environment variables are configured.
