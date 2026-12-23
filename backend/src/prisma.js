@@ -1,6 +1,3 @@
-const { PrismaClient } = require('@prisma/client');
-
-// Lazy-loaded Prisma client instance
 let prisma;
 
 function getPrismaClient() {
