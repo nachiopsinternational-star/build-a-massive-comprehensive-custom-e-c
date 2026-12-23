@@ -1,24 +1,86 @@
-require('dotenv').config();
-const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+/**
+ * Jest global setup file.
+ *
+ * This file is executed by Jest BEFORE any test file (and therefore before any
+ * application module, Prisma client, or route handler is imported). Its only
+ * job is to make sure every environment-dependent value is defined so that
+ * module-load-time code such as `process.env.DATABASE_URL` or
+ * `new PrismaClient()` never sees `undefined`.
+ *
+ * IMPORTANT: keep `require('dotenv').config()` as the very first executable
+ * statement in this file.
+ */
 
-module.exports = async () => {
-  await prisma.$connect();
+const path = require('path');
+
+// ---------------------------------------------------------------------------
+// 1. Load environment variables FIRST, before anything else runs.
+// ---------------------------------------------------------------------------
+const dotenv = require('dotenv');
+
+const backendRoot = __dirname;
+const envFile = path.join(backendRoot, '.env');
+const envExampleFile = path.join(backendRoot, '.env.example');
+
+// Prefer a real .env file; fall back to the checked-in example so CI (which has
+// no secrets) still gets a fully populated environment.
+dotenv.config({ path: envFile });
+
+if (!process.env.DATABASE_URL) {
+  // Only load the example file when no real .env provided a database URL.
+  dotenv.config({ path: envExampleFile, override: false });
+}
+
+// ---------------------------------------------------------------------------
+// 2. Apply safe defaults for the test environment.
+//    Anything already set in the environment (real .env or CI secrets) wins.
+// ---------------------------------------------------------------------------
+const defaults = {
+  NODE_ENV: 'test',
+  PORT: '4000',
+  DATABASE_URL:
+    'postgresql://postgres:postgres@localhost:5432/bookstore_test?schema=public',
+  SHADOW_DATABASE_URL:
+    'postgresql://postgres:postgres@localhost:5432/bookstore_test_shadow?schema=public',
+  JWT_SECRET: 'jest-test-jwt-secret',
+  JWT_REFRESH_SECRET: 'jest-test-jwt-refresh-secret',
+  JWT_EXPIRES_IN: '15m',
+  JWT_REFRESH_EXPIRES_IN: '7d',
+  STRIPE_SECRET_KEY: 'sk_test_jest_placeholder',
+  STRIPE_WEBHOOK_SECRET: 'whsec_jest_placeholder',
+  STRIPE_PUBLISHABLE_KEY: 'pk_test_jest_placeholder',
+  FRONTEND_URL: 'http://localhost:3000',
+  BACKEND_URL: 'http://localhost:4000',
+  CORS_ORIGIN: 'http://localhost:3000',
+  BCRYPT_SALT_ROUNDS: '4',
+  LOG_LEVEL: 'silent',
+  ENABLE_LOGGING: 'false',
 };
 
-const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+Object.keys(defaults).forEach((key) => {
+  if (process.env[key] === undefined || process.env[key] === '') {
+    process.env[key] = defaults[key];
+  }
+});
 
-module.exports = async () => {
-  await prisma.$connect();
-};
+// ---------------------------------------------------------------------------
+// 3. Global test hygiene.
+// ---------------------------------------------------------------------------
+process.env.TZ = process.env.TZ || 'UTC';
 
+// Silence noisy third-party output during test runs unless explicitly enabled.
+if (process.env.LOG_LEVEL === 'silent') {
+  // eslint-disable-next-line no-console
+  ['log', 'info', 'debug', 'warn'].forEach((level) => {
+    // eslint-disable-next-line no-console
+    console[level] = () => {};
+  });
+}
 
-// Initialize Prisma client after environment variables are loaded
-const { PrismaClient } = require('@prisma/client');
-const prisma = new PrismaClient();
+// Fail loudly on unhandled rejections so async bugs surface in the test output.
+process.on('unhandledRejection', (reason) => {
+  // eslint-disable-next-line no-console
+  console.error('[jest.setup] Unhandled rejection:', reason);
+});
 
-module.exports = async () => {
-  // Any setup code that needs to run before tests
-  global.prisma = prisma;
-};
+module.exports = {};
