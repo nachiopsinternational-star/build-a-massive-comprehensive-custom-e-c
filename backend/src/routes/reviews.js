@@ -1,124 +1,64 @@
 const express = require('express');
-const { PrismaClient } = require('@prisma/client');
-const { protect } = require('../middleware/auth');
-
 const router = express.Router();
+const { PrismaClient } = require('@prisma/client');
+
 const prisma = new PrismaClient();
 
-// GET /api/reviews/book/:bookId - Get reviews for a book
-router.get('/book/:bookId', async (req, res) => {
+// Get reviews for a book
+router.get('/:bookId', async (req, res) => {
   try {
     const reviews = await prisma.review.findMany({
-      where: {
-        bookId: parseInt(req.params.bookId)
-      },
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true
-          }
-        }
-      },
-      orderBy: { createdAt: 'desc' }
+      where: { bookId: parseInt(req.params.bookId) },
+      include: { user: true },
     });
-
     res.json(reviews);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch reviews' });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// POST /api/reviews - Create review
-router.post('/', protect, async (req, res) => {
+// Add a review for a book
+router.post('/:bookId', async (req, res) => {
   try {
-    const { bookId, rating, comment } = req.body;
-
-    const book = await prisma.book.findUnique({
-      where: { id: parseInt(bookId) }
-    });
-
-    if (!book) {
-      return res.status(404).json({ error: 'Book not found' });
-    }
-
-    const existingReview = await prisma.review.findFirst({
-      where: {
-        userId: req.user.id,
-        bookId: parseInt(bookId)
-      }
-    });
-
-    if (existingReview) {
-      return res.status(400).json({ error: 'You have already reviewed this book' });
-    }
-
     const review = await prisma.review.create({
       data: {
-        userId: req.user.id,
-        bookId: parseInt(bookId),
-        rating: parseInt(rating),
-        comment
-      }
+        bookId: parseInt(req.params.bookId),
+        userId: req.body.userId,
+        rating: req.body.rating,
+        comment: req.body.comment,
+      },
     });
-
     res.status(201).json(review);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to create review' });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// PUT /api/reviews/:id - Update review
-router.put('/:id', protect, async (req, res) => {
+// Update a review
+router.put('/:reviewId', async (req, res) => {
   try {
-    const { rating, comment } = req.body;
-
-    const review = await prisma.review.findFirst({
-      where: {
-        id: parseInt(req.params.id),
-        userId: req.user.id
-      }
-    });
-
-    if (!review) {
-      return res.status(404).json({ error: 'Review not found' });
-    }
-
-    const updatedReview = await prisma.review.update({
-      where: { id: review.id },
+    const review = await prisma.review.update({
+      where: { id: parseInt(req.params.reviewId) },
       data: {
-        rating: parseInt(rating),
-        comment
-      }
+        rating: req.body.rating,
+        comment: req.body.comment,
+      },
     });
-
-    res.json(updatedReview);
+    res.json(review);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to update review' });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// DELETE /api/reviews/:id - Delete review
-router.delete('/:id', protect, async (req, res) => {
+// Delete a review
+router.delete('/:reviewId', async (req, res) => {
   try {
-    const review = await prisma.review.findFirst({
-      where: {
-        id: parseInt(req.params.id),
-        userId: req.user.id
-      }
-    });
-
-    if (!review) {
-      return res.status(404).json({ error: 'Review not found' });
-    }
-
     await prisma.review.delete({
-      where: { id: review.id }
+      where: { id: parseInt(req.params.reviewId) },
     });
-
-    res.json({ message: 'Review deleted successfully' });
+    res.status(204).send();
   } catch (error) {
-    res.status(500).json({ error: 'Failed to delete review' });
+    res.status(500).json({ error: error.message });
   }
 });
 

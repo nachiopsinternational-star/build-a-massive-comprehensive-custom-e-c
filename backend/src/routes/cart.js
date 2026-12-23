@@ -1,142 +1,60 @@
 const express = require('express');
-const { PrismaClient } = require('@prisma/client');
-const { protect } = require('../middleware/auth');
-
 const router = express.Router();
+const { PrismaClient } = require('@prisma/client');
+
 const prisma = new PrismaClient();
 
-// GET /api/cart - Get user's cart
-router.get('/', protect, async (req, res) => {
+// Get cart items for a user
+router.get('/:userId', async (req, res) => {
   try {
-    const cartItems = await prisma.wishlistItem.findMany({
-      where: {
-        userId: req.user.id,
-        type: 'cart'
-      },
-      include: {
-        book: true
-      }
+    const cartItems = await prisma.cartItem.findMany({
+      where: { userId: parseInt(req.params.userId) },
+      include: { book: true },
     });
-
-    const total = cartItems.reduce((sum, item) => sum + item.book.price * item.quantity, 0);
-
-    res.json({
-      items: cartItems,
-      total
-    });
+    res.json(cartItems);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch cart' });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// POST /api/cart/items - Add item to cart
-router.post('/items', protect, async (req, res) => {
+// Add an item to the cart
+router.post('/:userId', async (req, res) => {
   try {
-    const { bookId, quantity = 1 } = req.body;
-
-    const book = await prisma.book.findUnique({
-      where: { id: parseInt(bookId) }
-    });
-
-    if (!book) {
-      return res.status(404).json({ error: 'Book not found' });
-    }
-
-    if (book.stock < quantity) {
-      return res.status(400).json({ error: 'Insufficient stock' });
-    }
-
-    const existingItem = await prisma.wishlistItem.findFirst({
-      where: {
-        userId: req.user.id,
-        bookId: parseInt(bookId),
-        type: 'cart'
-      }
-    });
-
-    if (existingItem) {
-      const updatedItem = await prisma.wishlistItem.update({
-        where: { id: existingItem.id },
-        data: {
-          quantity: existingItem.quantity + quantity
-        }
-      });
-      return res.json(updatedItem);
-    }
-
-    const newItem = await prisma.wishlistItem.create({
+    const cartItem = await prisma.cartItem.create({
       data: {
-        userId: req.user.id,
-        bookId: parseInt(bookId),
-        quantity,
-        type: 'cart'
-      }
+        userId: parseInt(req.params.userId),
+        bookId: req.body.bookId,
+        quantity: req.body.quantity,
+      },
     });
-
-    res.status(201).json(newItem);
+    res.status(201).json(cartItem);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to add item to cart' });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// PUT /api/cart/items/:id - Update cart item quantity
-router.put('/items/:id', protect, async (req, res) => {
+// Update a cart item
+router.put('/:userId/:itemId', async (req, res) => {
   try {
-    const { quantity } = req.body;
-
-    const item = await prisma.wishlistItem.findFirst({
-      where: {
-        id: parseInt(req.params.id),
-        userId: req.user.id,
-        type: 'cart'
-      }
+    const cartItem = await prisma.cartItem.update({
+      where: { id: parseInt(req.params.itemId) },
+      data: { quantity: req.body.quantity },
     });
-
-    if (!item) {
-      return res.status(404).json({ error: 'Cart item not found' });
-    }
-
-    const book = await prisma.book.findUnique({
-      where: { id: item.bookId }
-    });
-
-    if (book.stock < quantity) {
-      return res.status(400).json({ error: 'Insufficient stock' });
-    }
-
-    const updatedItem = await prisma.wishlistItem.update({
-      where: { id: item.id },
-      data: { quantity }
-    });
-
-    res.json(updatedItem);
+    res.json(cartItem);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to update cart item' });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// DELETE /api/cart/items/:id - Remove item from cart
-router.delete('/items/:id', protect, async (req, res) => {
+// Delete a cart item
+router.delete('/:userId/:itemId', async (req, res) => {
   try {
-    const item = await prisma.wishlistItem.findFirst({
-      where: {
-        id: parseInt(req.params.id),
-        userId: req.user.id,
-        type: 'cart'
-      }
+    await prisma.cartItem.delete({
+      where: { id: parseInt(req.params.itemId) },
     });
-
-    if (!item) {
-      return res.status(404).json({ error: 'Cart item not found' });
-    }
-
-    await prisma.wishlistItem.delete({
-      where: { id: item.id }
-    });
-
-    res.json({ message: 'Item removed from cart' });
+    res.status(204).send();
   } catch (error) {
-    res.status(500).json({ error: 'Failed to remove item from cart' });
+    res.status(500).json({ error: error.message });
   }
 });
 
