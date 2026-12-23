@@ -154,6 +154,16 @@ The frontend will run on `http://localhost:3000`.
 
 ## Testing
 
+To run the test suite, ensure you have the required environment variables set up in a `.env` file in the `backend` directory. You can use the `.env.example` file as a template.
+
+Run the tests using the following command:
+
+```bash
+npm test
+```
+
+This will execute the Jest test suite, which includes backend unit tests, frontend unit tests, and end-to-end tests using Cypress. Ensure all tests pass to confirm the project is in a stable, deployable state.
+
 To run the backend test suite, navigate to the `backend` directory and run:
 
 ```bash
