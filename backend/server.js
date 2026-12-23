@@ -1,6 +1,8 @@
 const express = require('express');
 const config = require('./src/config');
 
+module.exports = config;
+
 const app = express();
 const port = process.env.PORT || 3000;
 
