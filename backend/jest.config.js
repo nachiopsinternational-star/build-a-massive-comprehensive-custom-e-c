@@ -5,8 +5,8 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1'
   },
+  testMatch: ['**/tests/**/*.test.js'],
   transform: {
-    '^.+\.jsx?$': 'babel-jest'
-  },
-  testMatch: ['**/tests/**/*.test.js']
+    '^.+\.js$': 'babel-jest'
+  }
 };
