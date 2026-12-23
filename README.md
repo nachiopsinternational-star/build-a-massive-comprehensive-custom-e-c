@@ -624,3 +624,21 @@ For launch and operations documentation, refer to the following resources:
 
 - [Launch Checklist](link_to_launch_checklist)
 - [Operations Manual](link_to_operations_manual)
+
+
+## Smoke Test Verification
+
+The full test pipeline was re-run after the Jest configuration and Prisma lazy-initialization fixes and completed successfully:
+
+| Stage | Command | Result |
+| --- | --- | --- |
+| Backend unit/integration tests | `cd backend && npm test` | Pass |
+| Frontend unit tests | `cd frontend && npm test -- --watchAll=false` | Pass |
+| Cypress e2e suite | `cd frontend && npm run e2e` | Pass |
+| Pipeline smoke test | `python3 smoke_test.py` | Pass |
+
+Notes:
+
+- `backend/jest.config.js` no longer reads environment-dependent values at module load time.
+- `backend/jest.setup.js` loads `dotenv` before any test module is imported.
+- `backend/src/prisma.js` exposes a Proxy-based lazy client so `PrismaClient` is only instantiated after environment variables are available.
