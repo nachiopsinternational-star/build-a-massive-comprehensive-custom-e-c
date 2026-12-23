@@ -154,6 +154,18 @@ The frontend will run on `http://localhost:3000`.
 
 ## Testing
 
+To run the backend test suite, navigate to the `backend` directory and run:
+
+```bash
+npm test
+```
+
+To run the full smoke test script, execute:
+
+```bash
+python scripts/smoke_test.py
+```
+
 ### Backend Tests
 
 ```bash
