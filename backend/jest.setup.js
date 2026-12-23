@@ -84,3 +84,48 @@ process.on('unhandledRejection', (reason) => {
 });
 
 module.exports = {};
+
+// ---------------------------------------------------------------------------
+// Lazy Prisma bootstrap
+// ---------------------------------------------------------------------------
+// The Prisma client must never be constructed while this file is still being
+// evaluated, and never at module scope of any imported application code.
+// `src/prisma.js` memoises the client behind `getPrisma()`, so the instance is
+// only created on first use (i.e. inside a test or a test hook).
+//
+// Reset the memoised instance between test files so each suite gets a client
+// built against the environment that was in place when it started.
+const prismaHelper = (() => {
+  try {
+    return require('./src/prisma');
+  } catch (err) {
+    // The helper is optional for suites that never touch the database.
+    return null;
+  }
+})();
+
+if (prismaHelper && typeof prismaHelper.resetPrisma === 'function') {
+  global.resetPrismaClient = prismaHelper.resetPrisma;
+
+  beforeEach(() => {
+    // Nothing to instantiate yet — just make sure no stale client leaks in.
+    if (prismaHelper.isInitialized === false) return;
+  });
+
+  afterAll(async () => {
+    if (prismaHelper.isInitialized) {
+      try {
+        await prismaHelper.getPrisma().$disconnect();
+      } catch (err) {
+        // Ignore disconnect failures in test teardown.
+      }
+    }
+    prismaHelper.resetPrisma();
+  });
+}
+
+module.exports = {
+  get prismaInitialized() {
+    return Boolean(prismaHelper && prismaHelper.isInitialized);
+  },
+};
