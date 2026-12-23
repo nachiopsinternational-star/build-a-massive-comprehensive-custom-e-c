@@ -1,23 +1,22 @@
 const express = require('express');
 const router = express.Router();
-const { PrismaClient } = require('@prisma/client');
+const auth = require('../middleware/auth');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
-// Create a checkout session
-router.post('/:userId', async (req, res) => {
+// @route   POST api/checkout
+// @desc    Create checkout session
+// @access  Private
+router.post('/', auth, async (req, res) => {
   try {
-    const cartItems = await prisma.cartItem.findMany({
-      where: { userId: parseInt(req.params.userId) },
-      include: { book: true },
+    const cart = await prisma.cart.findUnique({
+      where: { userId: req.user.id },
+      include: { items: { include: { book: true } } }
     });
 
-    if (cartItems.length === 0) {
-      return res.status(400).json({ error: 'Cart is empty' });
-    }
-
-    const lineItems = cartItems.map(item => ({
+    const lineItems = cart.items.map(item => ({
       price_data: {
         currency: 'usd',
         product_data: {
@@ -32,13 +31,14 @@ router.post('/:userId', async (req, res) => {
       payment_method_types: ['card'],
       line_items: lineItems,
       mode: 'payment',
-      success_url: `${process.env.FRONTEND_URL}/success`,
+      success_url: `${process.env.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.FRONTEND_URL}/cancel`,
     });
 
     res.json({ id: session.id });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
   }
 });
 

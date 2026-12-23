@@ -1,46 +1,56 @@
 const express = require('express');
 const router = express.Router();
+const auth = require('../middleware/auth');
 const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
-// Get wishlist items for a user
-router.get('/:userId', async (req, res) => {
+// @route   GET api/wishlist
+// @desc    Get user's wishlist
+// @access  Private
+router.get('/', auth, async (req, res) => {
   try {
-    const wishlistItems = await prisma.wishlistItem.findMany({
-      where: { userId: parseInt(req.params.userId) },
-      include: { book: true },
+    const wishlist = await prisma.wishlist.findUnique({
+      where: { userId: req.user.id },
+      include: { items: { include: { book: true } } }
     });
-    res.json(wishlistItems);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.json(wishlist);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
   }
 });
 
-// Add an item to the wishlist
-router.post('/:userId', async (req, res) => {
+// @route   POST api/wishlist
+// @desc    Add item to wishlist
+// @access  Private
+router.post('/', auth, async (req, res) => {
+  const { bookId } = req.body;
+
   try {
+    let wishlist = await prisma.wishlist.findUnique({
+      where: { userId: req.user.id }
+    });
+
+    if (!wishlist) {
+      wishlist = await prisma.wishlist.create({
+        data: {
+          userId: req.user.id
+        }
+      });
+    }
+
     const wishlistItem = await prisma.wishlistItem.create({
       data: {
-        userId: parseInt(req.params.userId),
-        bookId: req.body.bookId,
-      },
+        wishlistId: wishlist.id,
+        bookId
+      }
     });
-    res.status(201).json(wishlistItem);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
 
-// Delete a wishlist item
-router.delete('/:userId/:itemId', async (req, res) => {
-  try {
-    await prisma.wishlistItem.delete({
-      where: { id: parseInt(req.params.itemId) },
-    });
-    res.status(204).send();
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.json(wishlistItem);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
   }
 });
 

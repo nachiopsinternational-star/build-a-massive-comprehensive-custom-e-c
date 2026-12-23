@@ -1,60 +1,57 @@
 const express = require('express');
 const router = express.Router();
+const auth = require('../middleware/auth');
 const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
-// Get cart items for a user
-router.get('/:userId', async (req, res) => {
+// @route   GET api/cart
+// @desc    Get user's cart
+// @access  Private
+router.get('/', auth, async (req, res) => {
   try {
-    const cartItems = await prisma.cartItem.findMany({
-      where: { userId: parseInt(req.params.userId) },
-      include: { book: true },
+    const cart = await prisma.cart.findUnique({
+      where: { userId: req.user.id },
+      include: { items: { include: { book: true } } }
     });
-    res.json(cartItems);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.json(cart);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
   }
 });
 
-// Add an item to the cart
-router.post('/:userId', async (req, res) => {
+// @route   POST api/cart
+// @desc    Add item to cart
+// @access  Private
+router.post('/', auth, async (req, res) => {
+  const { bookId, quantity } = req.body;
+
   try {
+    let cart = await prisma.cart.findUnique({
+      where: { userId: req.user.id }
+    });
+
+    if (!cart) {
+      cart = await prisma.cart.create({
+        data: {
+          userId: req.user.id
+        }
+      });
+    }
+
     const cartItem = await prisma.cartItem.create({
       data: {
-        userId: parseInt(req.params.userId),
-        bookId: req.body.bookId,
-        quantity: req.body.quantity,
-      },
+        cartId: cart.id,
+        bookId,
+        quantity
+      }
     });
-    res.status(201).json(cartItem);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
 
-// Update a cart item
-router.put('/:userId/:itemId', async (req, res) => {
-  try {
-    const cartItem = await prisma.cartItem.update({
-      where: { id: parseInt(req.params.itemId) },
-      data: { quantity: req.body.quantity },
-    });
     res.json(cartItem);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-// Delete a cart item
-router.delete('/:userId/:itemId', async (req, res) => {
-  try {
-    await prisma.cartItem.delete({
-      where: { id: parseInt(req.params.itemId) },
-    });
-    res.status(204).send();
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send('Server error');
   }
 });
 
