@@ -2,13 +2,13 @@ const { PrismaClient } = require('@prisma/client');
 
 let prisma;
 
-if (process.env.NODE_ENV === 'production') {
-  prisma = new PrismaClient();
-} else {
-  if (!global.prisma) {
-    global.prisma = new PrismaClient();
+const getPrismaClient = () => {
+  if (!prisma) {
+    prisma = new PrismaClient();
   }
-  prisma = global.prisma;
-}
+  return prisma;
+};
 
-module.exports = prisma;
+module.exports = {
+  getPrismaClient,
+};
