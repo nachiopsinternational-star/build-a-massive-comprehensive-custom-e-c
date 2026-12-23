@@ -42,3 +42,4 @@ try {
   // dotenv is optional: in CI the environment is usually injected directly.
   // Never fail the suite because of a missing optional dependency.
 }
+require('dotenv').config();
