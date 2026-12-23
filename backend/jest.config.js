@@ -1,77 +1,50 @@
 /**
  * Jest configuration for the bookstore backend.
  *
- * IMPORTANT
- * ---------
- * This file MUST NOT read environment-dependent values at module load time.
- * Jest evaluates this configuration file before the test environment and any
- * setup file have run, so anything resolved here (DATABASE_URL, JWT_SECRET,
- * STRIPE_SECRET_KEY, a Prisma client instance, etc.) would either be
- * `undefined` or throw before the tests are even able to start.
+ * IMPORTANT: this file must stay completely free of environment-dependent values.
+ * It intentionally does NOT read `process.env` and does NOT import `dotenv`,
+ * because Jest evaluates this config before the test environment (and therefore
+ * before `jest.setup.js`) is initialised. Reading env vars here made the suite
+ * fail whenever a variable such as DATABASE_URL or JWT_SECRET was missing.
  *
- * Environment variables are loaded by `jest.setup.js` (registered in
- * `setupFiles` below). `setupFiles` runs inside the test environment, before
- * any test module is imported - which means it runs before `src/prisma.js`
- * is required by the routes under test.
- *
- * Anything that genuinely needs configuration should be resolved lazily,
- * inside a function or inside a test/setup file, never at the top level here.
+ * Environment variables are loaded and defaulted in `jest.setup.js`, which runs
+ * inside the test environment before any application source (including the
+ * Prisma client) is imported.
  */
-
-const path = require('path');
-
 module.exports = {
-  // Resolve everything from this file's directory so Jest behaves the same
-  // no matter where it is invoked from (repo root, backend/, CI, Docker).
-  rootDir: path.resolve(__dirname),
+  // Run tests from the backend package root.
+  rootDir: __dirname,
 
   testEnvironment: 'node',
 
-  // Load .env (and any CI-provided defaults) before test modules are imported.
-  // This is the ONLY place environment variables should be initialised.
+  // Load test environment variables + defaults before any source module is imported.
   setupFiles: ['<rootDir>/jest.setup.js'],
 
+  // Only look at our own tests.
   testMatch: ['<rootDir>/tests/**/*.test.js'],
+  testPathIgnorePatterns: ['/node_modules/', '/dist/', '/coverage/'],
 
-  testPathIgnorePatterns: [
-    '/node_modules/',
-    '<rootDir>/coverage/',
-    '<rootDir>/dist/',
-    '<rootDir>/build/',
-  ],
+  // Never traverse into installed packages.
+  modulePathIgnorePatterns: ['<rootDir>/node_modules/'],
 
-  moduleFileExtensions: ['js', 'json', 'jsx', 'node'],
-
-  // Babel (see babel.config.js) transpiles ESM/JSX syntax for the test run.
+  // Babel (babel.config.js) handles the transform so JSX/ESM syntax works.
   transform: {
-    '^.+\\.[jt]sx?$': [
-      'babel-jest',
-      {
-        configFile: path.resolve(__dirname, 'babel.config.js'),
-      },
-    ],
+    '\\.js$': 'babel-jest',
   },
-
   transformIgnorePatterns: ['/node_modules/(?!(@prisma/client)/)'],
 
-  // Keep test modules isolated so a leaked mock in one suite cannot affect
-  // another. `clearMocks` only clears call data, never implementations.
   clearMocks: true,
-
+  restoreMocks: true,
   verbose: true,
 
-  // Supertest + Prisma + Stripe stubs can be slow on cold CI runners.
+  // Keep the run fast and deterministic in CI.
+  maxWorkers: 1,
   testTimeout: 30000,
 
   collectCoverageFrom: [
     'src/**/*.js',
-    '!src/**/*.test.js',
-    '!src/**/__tests__/**',
+    '!src/prisma.js',
   ],
-
-  coveragePathIgnorePatterns: ['/node_modules/', '<rootDir>/tests/'],
-
   coverageDirectory: '<rootDir>/coverage',
-
   coverageReporters: ['text-summary', 'lcov'],
 };
