@@ -1,2 +1,217 @@
-# build-a-massive-comprehensive-custom-e-c
-App created by AI Factory
+# Massive Comprehensive Custom E-Commerce Bookstore
+
+A full-stack, feature-rich e-commerce web application for selling books directly to customers. Built with Node.js, Express, React, PostgreSQL, and Stripe.
+
+## Features
+
+- **Responsive Homepage**: Featured books, curated categories, and global search.
+- **Advanced Catalog**: Filter by genre, author, price, and rating; sort by various criteria.
+- **Product Detail Pages**: Descriptions, stock status, customer reviews, ratings, and "Add to Cart".
+- **Shopping Cart & Checkout**: Full cart management and secure checkout flow with Stripe payment integration.
+- **Customer Accounts**: Order history, wishlists, and saved shipping addresses.
+- **Admin Dashboard**: Manage inventory, track sales analytics, and update order statuses.
+- **Reviews & Ratings**: User-generated reviews and ratings for all books.
+
+## Tech Stack
+
+- **Backend**: Node.js, Express, Prisma ORM, PostgreSQL, JWT Authentication, Stripe
+- **Frontend**: React.js, React Router, Axios
+- **Testing**: Jest, React Testing Library, Cypress
+
+## Project Structure
+
+```
+/
+├── backend/
+│   ├── prisma/
+│   │   └── schema.prisma
+│   ├── src/
+│   │   ├── middleware/
+│   │   │   ├── auth.js
+│   │   │   └── admin.js
+│   │   ├── routes/
+│   │   │   ├── auth.js
+│   │   │   ├── admin.js
+│   │   │   ├── books.js
+│   │   │   ├── cart.js
+│   │   │   ├── checkout.js
+│   │   │   ├── reviews.js
+│   │   │   └── wishlist.js
+│   │   └── server.js
+│   ├── tests/
+│   └── package.json
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── HomePage.jsx
+│   │   │   ├── CatalogPage.jsx
+│   │   │   ├── ProductDetailPage.jsx
+│   │   │   ├── CheckoutPage.jsx
+│   │   │   ├── UserAccountPage.jsx
+│   │   │   └── AdminDashboard.jsx
+│   │   ├── App.js
+│   │   └── index.js
+│   └── package.json
+└── README.md
+```
+
+## Prerequisites
+
+- Node.js (v14 or higher)
+- PostgreSQL (v12 or higher)
+- Stripe Account (for payment processing)
+
+## Environment Variables
+
+### Backend (`backend/.env`)
+
+Create a `.env` file in the `backend` directory with the following variables:
+
+```env
+# Database
+DATABASE_URL="postgresql://username:password@localhost:5432/bookstore?schema=public"
+
+# JWT
+JWT_SECRET="your-super-secret-jwt-key-change-this-in-production"
+
+# Stripe
+STRIPE_SECRET_KEY="sk_test_your_stripe_secret_key"
+STRIPE_WEBHOOK_SECRET="whsec_your_stripe_webhook_secret"
+
+# Frontend URL (for CORS and Stripe redirects)
+FRONTEND_URL="http://localhost:3000"
+```
+
+### Frontend (`frontend/.env`)
+
+Create a `.env` file in the `frontend` directory with the following variables:
+
+```env
+# API Base URL
+REACT_APP_API_URL="http://localhost:5000/api"
+```
+
+## Setup Instructions
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/nachiopsinternational-star/build-a-massive-comprehensive-custom-e-c.git
+cd build-a-massive-comprehensive-custom-e-c
+```
+
+### 2. Backend Setup
+
+```bash
+cd backend
+
+# Install dependencies
+npm install
+
+# Create .env file (see Environment Variables section)
+
+# Generate Prisma client
+npx prisma generate
+
+# Create database tables
+npx prisma migrate dev --name init
+
+# (Optional) Seed database with sample data
+npx prisma db seed
+```
+
+### 3. Frontend Setup
+
+```bash
+cd ../frontend
+
+# Install dependencies
+npm install
+
+# Create .env file (see Environment Variables section)
+```
+
+## Running the Application
+
+### Start Backend Server
+
+```bash
+cd backend
+npm run dev
+```
+
+The backend server will run on `http://localhost:5000`.
+
+### Start Frontend Server
+
+```bash
+cd frontend
+npm start
+```
+
+The frontend will run on `http://localhost:3000`.
+
+## Testing
+
+### Backend Tests
+
+```bash
+cd backend
+npm test
+```
+
+### Frontend Tests
+
+```bash
+cd frontend
+npm test
+```
+
+### Run All Tests
+
+```bash
+# From project root
+python scripts/smoke_test.py
+```
+
+## API Endpoints
+
+### Authentication
+- `POST /api/auth/register` - Register a new user
+- `POST /api/auth/login` - Login user
+- `GET /api/auth/me` - Get current user profile
+
+### Books
+- `GET /api/books` - Get all books with filters and sorting
+- `GET /api/books/:id` - Get book by ID
+- `POST /api/books` - Create new book (Admin)
+- `PUT /api/books/:id` - Update book (Admin)
+- `DELETE /api/books/:id` - Delete book (Admin)
+
+### Cart
+- `GET /api/cart` - Get user's cart
+- `POST /api/cart/items` - Add item to cart
+- `PUT /api/cart/items/:id` - Update cart item quantity
+- `DELETE /api/cart/items/:id` - Remove item from cart
+
+### Checkout
+- `POST /api/checkout` - Create Stripe checkout session
+
+### Reviews
+- `GET /api/books/:id/reviews` - Get reviews for a book
+- `POST /api/books/:id/reviews` - Add review to book
+
+### Wishlist
+- `GET /api/wishlist` - Get user's wishlist
+- `POST /api/wishlist` - Add book to wishlist
+- `DELETE /api/wishlist/:bookId` - Remove book from wishlist
+
+### Admin
+- `GET /api/admin/dashboard` - Get admin dashboard stats
+- `GET /api/admin/orders` - Get all orders
+- `PUT /api/admin/orders/:id/status` - Update order status
+
+## License
+
+MIT
