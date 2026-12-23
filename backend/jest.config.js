@@ -5,10 +5,5 @@ module.exports = {
   testMatch: ['**/tests/**/*.test.js'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1'
-  },
-  globals: {
-    'ts-jest': {
-      tsconfig: 'tsconfig.json'
-    }
   }
 };
