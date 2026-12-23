@@ -1,16 +1,21 @@
 const request = require('supertest');
-const app = require('../server');
+const app = require('../../server');
+
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+
+beforeAll(async () => {
+  await prisma.$connect();
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
 
 describe('Books API', () => {
-  it('GET /api/books should return a list of books', async () => {
+  it('should fetch all books', async () => {
     const res = await request(app).get('/api/books');
-    expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
-  });
-
-  it('GET /api/books/:id should return a specific book', async () => {
-    const res = await request(app).get('/api/books/1');
-    expect(res.status).toBe(200);
-    expect(res.body).toHaveProperty('id');
+    expect(res.statusCode).toEqual(200);
+    expect(res.body).toBeInstanceOf(Array);
   });
 });

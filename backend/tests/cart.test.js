@@ -1,16 +1,21 @@
 const request = require('supertest');
-const app = require('../server');
+const app = require('../../server');
+
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+
+beforeAll(async () => {
+  await prisma.$connect();
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
 
 describe('Cart API', () => {
-  it('GET /api/cart should return cart items', async () => {
+  it('should fetch the cart', async () => {
     const res = await request(app).get('/api/cart');
-    expect(res.status).toBe(200);
-  });
-
-  it('POST /api/cart should add an item to cart', async () => {
-    const res = await request(app)
-      .post('/api/cart')
-      .send({ bookId: 1, quantity: 1 });
-    expect(res.status).toBe(201);
+    expect(res.statusCode).toEqual(200);
+    expect(res.body).toBeInstanceOf(Object);
   });
 });

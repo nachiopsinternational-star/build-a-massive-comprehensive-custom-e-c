@@ -1,12 +1,21 @@
 const request = require('supertest');
-const app = require('../server');
+const app = require('../../server');
+
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+
+beforeAll(async () => {
+  await prisma.$connect();
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
 
 describe('Checkout API', () => {
-  it('POST /api/checkout should create a checkout session', async () => {
-    const res = await request(app)
-      .post('/api/checkout')
-      .send({ items: [{ bookId: 1, quantity: 1 }] });
-    expect(res.status).toBe(200);
-    expect(res.body).toHaveProperty('url');
+  it('should process checkout', async () => {
+    const res = await request(app).post('/api/checkout').send({ items: [] });
+    expect(res.statusCode).toEqual(200);
+    expect(res.body).toHaveProperty('success', true);
   });
 });

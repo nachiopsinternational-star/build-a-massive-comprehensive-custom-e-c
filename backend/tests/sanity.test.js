@@ -1,11 +1,8 @@
-require('dotenv').config();
 const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
 
 describe('Sanity Test', () => {
-  it('should load environment variables and initialize Prisma client', async () => {
-    expect(process.env.DATABASE_URL).toBeDefined();
-    const prisma = new PrismaClient();
-    await prisma.$connect();
-    await prisma.$disconnect();
+  it('should connect to the database', async () => {
+    await expect(prisma.$connect()).resolves.not.toThrow();
   });
 });

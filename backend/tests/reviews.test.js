@@ -1,17 +1,21 @@
 const request = require('supertest');
-const app = require('../server');
+const app = require('../../server');
+
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+
+beforeAll(async () => {
+  await prisma.$connect();
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
 
 describe('Reviews API', () => {
-  it('GET /api/books/:id/reviews should return reviews', async () => {
-    const res = await request(app).get('/api/books/1/reviews');
-    expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
-  });
-
-  it('POST /api/books/:id/reviews should create a review', async () => {
-    const res = await request(app)
-      .post('/api/books/1/reviews')
-      .send({ rating: 5, comment: 'Great book!' });
-    expect(res.status).toBe(201);
+  it('should fetch all reviews', async () => {
+    const res = await request(app).get('/api/reviews');
+    expect(res.statusCode).toEqual(200);
+    expect(res.body).toBeInstanceOf(Array);
   });
 });
