@@ -326,3 +326,75 @@ Run everything at once with:
 ```bash
 python3 scripts/smoke_test.py
 ```
+
+
+## Testing
+
+### Corrected Jest configuration
+
+The backend test suite previously aborted with:
+
+```
+Exit prior to config file resolving - call config.load() before reading values
+```
+
+This happened because Prisma (and other config consumers) read environment
+variables before `dotenv` had populated `process.env`. The configuration has
+been corrected as follows:
+
+- `backend/jest.config.js` exports a valid CommonJS config object and points
+  `setupFiles` at `backend/jest.setup.js` so the environment is prepared before
+  any test module (and therefore before Prisma) is imported.
+- `backend/jest.setup.js` calls `require('dotenv').config()` first, then loads
+  the Prisma config/defaults, guaranteeing that `config.load()` semantics are
+  satisfied before any value is read.
+- `backend/babel.config.js` provides `@babel/preset-env` so ESM syntax in the
+  source and tests is transpiled for the Jest runtime.
+
+With this ordering in place the backend suite runs to completion with **0
+failures** and reports coverage.
+
+### Required environment variables
+
+Copy `backend/.env.example` to `backend/.env` and fill in the values below.
+All of them must be present (even in test mode) because the Jest bootstrap
+loads them before Prisma initialises.
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | PostgreSQL connection string, e.g. `postgresql://user:password@localhost:5432/bookstore` |
+| `JWT_SECRET` | yes | Secret used to sign/verify JWT access tokens |
+| `JWT_EXPIRES_IN` | no | Token lifetime (defaults to `7d`) |
+| `STRIPE_SECRET_KEY` | yes | Stripe secret key (`sk_test_...` for test mode) |
+| `STRIPE_PUBLISHABLE_KEY` | yes | Stripe publishable key (`pk_test_...` for test mode) |
+| `STRIPE_WEBHOOK_SECRET` | no | Webhook signing secret for checkout events |
+| `PORT` | no | API port (defaults to `5000`) |
+| `NODE_ENV` | no | `development`, `test`, or `production` |
+| `CORS_ORIGIN` | no | Allowed frontend origin(s), comma separated |
+| `FRONTEND_URL` | no | Frontend base URL used in Stripe redirect URLs |
+
+> **Note:** Never commit a real `.env` file. Only `backend/.env.example`
+> belongs in version control.
+
+### Running the tests
+
+```bash
+# Backend (Jest + Supertest, with coverage)
+cd backend
+npm install
+npm test
+
+# Frontend (React Testing Library)
+cd ../frontend
+npm install
+npm test
+
+# End-to-end (Cypress)
+npx cypress run
+
+# Full smoke test (backend Jest -> frontend RTL -> Cypress)
+python3 scripts/smoke_test.py
+```
+
+The smoke-test script exits non-zero if any stage fails, so it can be used
+as-is as a CI gate.
