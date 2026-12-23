@@ -1,14 +1,12 @@
 const { PrismaClient } = require('@prisma/client');
 
-let prisma;
-
-const getPrismaClient = () => {
-  if (!prisma) {
-    prisma = new PrismaClient();
+const prisma = new Proxy({}, {
+  get(target, prop) {
+    if (!global.prisma) {
+      global.prisma = new PrismaClient();
+    }
+    return global.prisma[prop];
   }
-  return prisma;
-};
+});
 
-module.exports = {
-  getPrismaClient,
-};
+module.exports = prisma;
