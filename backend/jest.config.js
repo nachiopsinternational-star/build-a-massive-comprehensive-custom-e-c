@@ -5,8 +5,8 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1'
   },
-  testMatch: ['**/tests/**/*.test.js'],
-  collectCoverage: true,
-  coverageDirectory: 'coverage',
-  coverageReporters: ['text', 'lcov']
+  transform: {
+    '^.+\.jsx?$': 'babel-jest'
+  },
+  testMatch: ['**/tests/**/*.test.js']
 };
