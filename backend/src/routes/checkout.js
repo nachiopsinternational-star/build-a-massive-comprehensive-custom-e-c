@@ -13,6 +13,10 @@ router.post('/:userId', async (req, res) => {
       include: { book: true },
     });
 
+    if (cartItems.length === 0) {
+      return res.status(400).json({ error: 'Cart is empty' });
+    }
+
     const lineItems = cartItems.map(item => ({
       price_data: {
         currency: 'usd',
