@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const prisma = require('../prisma');
-const stripe = require('stripe')(config.stripeSecretKey);
+const config = require('../config');
+const stripe = require('stripe')(config.stripeSecretKey || 'sk_test_placeholder');
 
 // Create a checkout session
 router.post('/create-session', async (req, res) => {

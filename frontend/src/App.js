@@ -9,9 +9,15 @@ import UserAccountPage from './pages/UserAccountPage';
 import AdminDashboard from './pages/AdminDashboard';
 import Wishlist from './pages/Wishlist';
 import ReviewForm from './pages/ReviewForm';
+import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
+import { WishlistProvider } from './context/WishlistContext';
 
 const App = () => (
-  <BrowserRouter>
+  <AuthProvider>
+    <CartProvider>
+      <WishlistProvider>
+        <BrowserRouter>
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/catalog" element={<CatalogPage />} />
@@ -23,7 +29,10 @@ const App = () => (
       <Route path="/wishlist" element={<Wishlist />} />
       <Route path="/review" element={<ReviewForm />} />
     </Routes>
-  </BrowserRouter>
+        </BrowserRouter>
+      </WishlistProvider>
+    </CartProvider>
+  </AuthProvider>
 );
 
 export default App;

@@ -39,6 +39,7 @@ model Book {
   reviews     Review[]
   cartItems   CartItem[]
   wishlistItems WishlistItem[]
+  orderItems  OrderItem[]
 }
 
 model Review {
@@ -54,7 +55,7 @@ model Review {
 model Cart {
   id        Int        @id @default(autoincrement())
   user      User       @relation(fields: [userId], references: [id])
-  userId    Int
+  userId    Int        @unique
   items     CartItem[]
 }
 
@@ -70,7 +71,7 @@ model CartItem {
 model Wishlist {
   id        Int           @id @default(autoincrement())
   user      User          @relation(fields: [userId], references: [id])
-  userId    Int
+  userId    Int           @unique
   items     WishlistItem[]
 }
 
