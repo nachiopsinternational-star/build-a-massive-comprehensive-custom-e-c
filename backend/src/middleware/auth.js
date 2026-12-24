@@ -1,51 +1,37 @@
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 
-module.exports = config;
+const JWT_SECRET = config.jwtSecret || 'bookstore-secret';
+const JWT_EXPIRES_IN = config.jwtExpiresIn || '1h';
 
-const authenticate = (req, res, next) => {
-  const token = req.header('Authorization')?.replace('Bearer ', '');
+function signToken(payload) {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+}
 
-  if (!token) {
+function verifyToken(token) {
+  return jwt.verify(token, JWT_SECRET);
+}
+
+function requireAuth(req, res, next) {
+  const header = req.headers.authorization || req.headers.Authorization;
+  if (!header || !header.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Authentication required' });
   }
-
+  const token = header.split(' ')[1];
   try {
-    const decoded = jwt.verify(token, config.jwtSecret);
+    const decoded = verifyToken(token);
     req.user = decoded;
     next();
   } catch (err) {
-    res.status(401).json({ error: 'Invalid token' });
+    return res.status(401).json({ error: 'Invalid or expired token' });
   }
-};
+}
 
-module.exports = authenticate;
-const { PrismaClient } = require('@prisma/client');
-
-const prisma = new PrismaClient();
-
-const authMiddleware = async (req, res, next) => {
-  const token = req.headers.authorization?.split(' ')[1];
-
-  if (!token) {
-    return res.status(401).json({ error: 'No token provided' });
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Admin access required' });
   }
+  next();
+}
 
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.userId }
-    });
-
-    if (!user) {
-      return res.status(401).json({ error: 'Invalid token' });
-    }
-
-    req.user = user;
-    next();
-  } catch (error) {
-    return res.status(401).json({ error: 'Invalid token' });
-  }
-};
-
-module.exports = authMiddleware;
+module.exports = { signToken, verifyToken, requireAuth, requireAdmin };
